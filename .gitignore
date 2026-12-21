@@ -1,0 +1,12 @@
+# Local runtime database (auto-seeded by server.js on first run)
+data/db.json
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+*.log
+

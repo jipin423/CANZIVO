@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANZIVO — Portal Access</title>
+    <style>
+        :root {
+            --space: #060812;
+            --glass: rgba(16, 22, 42, 0.72);
+            --border: rgba(99, 102, 241, 0.3);
+            --cyan: #06b6d4;
+            --purple: #a855f7;
+            --text: #f1f5f9;
+            --sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--space);
+            background-image:
+                radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.18), transparent 42%),
+                radial-gradient(circle at 80% 75%, rgba(6, 182, 212, 0.15), transparent 45%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 410px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: zeroG 6.2s ease-in-out infinite alternate;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(168, 85, 247, 0.6);
+            box-shadow: 0 25px 55px rgba(168, 85, 247, 0.25);
+        }
+
+        @keyframes zeroG {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(0.3deg);
+            }
+
+            100% {
+                transform: translateY(-15px) rotate(-0.3deg);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.7rem;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--sub);
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: rgba(6, 8, 18, 0.65);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 9px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--sub);
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .tabs button.active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(168, 85, 247, 0.28));
+            color: #fff;
+            border: 1px solid var(--border);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(6, 8, 18, 0.75);
+            color: #fff;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        #msg {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>CANZIVO</h1>
+        <div class="subtitle">Zero-G College Canteen Portal</div>
+        <div class="tabs">
+            <button id="tLogin" class="active" onclick="setMode('login')">Login</button>
+            <button id="tSignup" onclick="setMode('signup')">Sign Up</button>
+        </div>
+        <form id="f">
+            <input id="name" class="hidden" placeholder="Full Name">
+            <input id="email" type="email" placeholder="Mail" required>
+            <input id="password" type="password" placeholder="Password" required minlength="4">
+            <select id="role" class="hidden" onchange="toggleDesig()">
+                <option value="student">Student</option>
+                <option value="college_staff">College Staff (Teacher/Principal/Director/Driver/Security)</option>
+                <option value="staff">Canteen Staff</option>
+            </select>
+            <select id="designation" class="hidden">
+                <option value="Teacher">Teacher / Faculty</option>
+                <option value="Principal">Principal</option>
+                <option value="Director">Director</option>
+                <option value="Driver">Driver</option>
+                <option value="Security">Security</option>
+            </select>
+            <button class="btn" id="sBtn">Login</button>
+        </form>
+        <div id="msg"></div>
+    </div>
+    <script>
+        let mode = 'login';
+        function toggleDesig() {
+            const show = (mode === 'signup' && document.getElementById('role').value === 'college_staff');
+            document.getElementById('designation').classList.toggle('hidden', !show);
+        }
+        function setMode(m) {
+            mode = m;
+            document.getElementById('tLogin').classList.toggle('active', m === 'login');
+            document.getElementById('tSignup').classList.toggle('active', m === 'signup');
+            document.getElementById('name').classList.toggle('hidden', m !== 'signup');
+            document.getElementById('role').classList.toggle('hidden', m !== 'signup');
+            document.getElementById('name').required = (m === 'signup');
+            document.getElementById('sBtn').textContent = m === 'signup' ? 'Create Account' : 'Login';
+            toggleDesig();
+        }
+        document.getElementById('f').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            msg.textContent = '';
+            const body = {
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value
+            };
+            if (mode === 'signup') {
+                body.name = document.getElementById('name').value.trim();
+                body.role = document.getElementById('role').value;
+                if (body.role === 'college_staff') {
+                    body.designation = document.getElementById('designation').value;
+                }
+            }
+            try {
+                const r = await fetch(`api/auth.php?action=${mode}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                });
+                const d = await r.json();
+                if (d.success) {
+                    if (d.user.role === 'admin') location.href = 'admin_dashboard.php';
+                    else if (d.user.role === 'staff') location.href = 'kitchen_dashboard.php';
+                    else if (d.user.role === 'college_staff') location.href = 'college_staff.php';
+                    else location.href = 'student_menu.php';
+                } else {
+                    msg.style.color = '#fda4af'; msg.textContent = d.error || 'Authentication failed';
+                }
+            } catch (err) {
+                msg.style.color = '#fda4af'; msg.textContent = 'Could not reach server. Please try again.';
+            }
+        });
+    </script>
+</body>
+
+</html>
